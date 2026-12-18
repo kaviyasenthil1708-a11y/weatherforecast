@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #56ccf2, #2f80ed);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            width: 320px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #2f80ed;
+        }
+
+        input {
+            padding: 10px;
+            width: 90%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 15px;
+            background: #2f80ed;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1c5db5;
+        }
+
+        #weather {
+            margin-top: 20px;
+        }
+
+        #weather img {
+            width: 80px;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Weather Forecast</h1>
+
+        <input type="text" id="city"
+               placeholder="Enter city name">
+
+        <br>
+
+        <button onclick="getWeather()">
+            Get Weather
+        </button>
+
+        <div id="weather"></div>
+    </div>
+
+    <script>
+        const apiKey = "YOUR_API_KEY";
+
+        async function getWeather() {
+
+            const city = document.getElementById("city").value;
+
+            if (city.trim() === "") {
+                document.getElementById("weather").innerHTML =
+                    "<p class='error'>Please enter a city name!</p>";
+                return;
+            }
+
+            const url =
+                `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
+
+            try {
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("City not found!");
+                }
+
+                const data = await response.json();
+
+                document.getElementById("weather").innerHTML = `
+                    <h2>${data.name}</h2>
+                    <img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png">
+
+                    <h2>${data.main.temp} °C</h2>
+
+                    <p>Weather: ${data.weather[0].description}</p>
+                    <p>Humidity: ${data.main.humidity}%</p>
+                    <p>Wind Speed: ${data.wind.speed} m/s</p>
+                `;
+
+            } catch (error) {
+                document.getElementById("weather").innerHTML =
+                    `<p class="error">${error.message}</p>`;
+            }
+        }
+    </script>
+
+</body>
+</html>
